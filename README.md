@@ -398,88 +398,103 @@ La API sigue convenciones RESTful con prefijo `/api`. A continuación los endpoi
 
 ## 🚀 Instalación y Configuración
 
-### Prerrequisitos
+Puedes ejecutar el proyecto de dos formas: **Modo Local** (ideal para desarrollo y pruebas rápidas) o **Conexión a Producción en Render**.
 
-- [Node.js](https://nodejs.org/) v18 o superior
-- [PostgreSQL](https://www.postgresql.org/) 15 o superior
-- [Git](https://git-scm.com/)
-- (Opcional) Credenciales de Google Drive API para la funcionalidad de subida de archivos
+---
 
-### 1. Clonar el repositorio
+### Option A: Ejecución 100% Local (PostgreSQL Local)
 
-```bash
-git clone https://github.com/haroldrs/VirtualClass.git
-cd VirtualClass
-```
+#### Prerrequisitos
+- [Node.js](https://nodejs.org/) v18+
+- [PostgreSQL](https://www.postgresql.org/) v15+ instalado localmente
 
-### 2. Configurar la Base de Datos
+#### Pasos de Instalación:
 
-```bash
-# Crear la base de datos en PostgreSQL
-psql -U postgres -c "CREATE DATABASE DB_VirtualClass;"
+1. **Clonar el repositorio:**
+   ```bash
+   git clone https://github.com/haroldrs/VirtualClass.git
+   cd VirtualClass
+   ```
 
-# Ejecutar el schema y los datos seed
-psql -U postgres -d DB_VirtualClass -f backend/database.sql
-```
+2. **Crear e importar la Base de Datos local:**
+   ```bash
+   # Crear la base de datos en PostgreSQL
+   psql -U postgres -c "CREATE DATABASE DB_VirtualClass;"
 
-### 3. Configurar las variables de entorno
+   # Importar las tablas y datos iniciales (seed)
+   psql -U postgres -d DB_VirtualClass -f backend/database.sql
+   ```
 
-```bash
-# Copiar la plantilla
-cp backend/.env.example backend/.env
+3. **Configurar las variables de entorno:**
+   Crea un archivo `backend/.env` basándote en el archivo `.env.example`:
+   ```env
+   DB_USER=postgres
+   DB_PASSWORD=tu_contraseña_local
+   DB_HOST=localhost
+   DB_PORT=5432
+   DB_NAME=DB_VirtualClass
+   PORT=3000
+   ```
 
-# Editar con tus credenciales
-nano backend/.env
-```
+4. **Instalar dependencias y preparar contraseñas:**
+   ```bash
+   cd backend
+   npm install
 
-### 4. Instalar dependencias
+   # Encriptar las contraseñas de los usuarios de prueba con bcrypt
+   node update_passwords.js
+   ```
 
-```bash
-# Backend
-cd backend
-npm install
+5. **Iniciar el Servidor Backend:**
+   ```bash
+   # Modo Desarrollo (recarga automática)
+   npx nodemon src/index.js
 
-# Encriptar contraseñas de los datos de prueba
-node update_passwords.js
-```
+   # O modo producción:
+   npm start
+   ```
 
-### 5. Iniciar el servidor
+6. **Abrir el Frontend:**
+   Abre el archivo `frontend/index.html` directamente en tu navegador o ejecuta un servidor estático local:
+   ```bash
+   npx serve frontend
+   ```
 
-```bash
-# Modo desarrollo (con recarga automática)
-npx nodemon src/index.js
+---
 
-# Modo producción
-npm start
-```
+### Option B: Ejecución con Servidor/Base de Datos en Render (Nube)
 
-Si la configuración es correcta, verás:
-```
-🚀 Servidor corriendo en http://localhost:3000
-✅ Conexión a la base de datos PostgreSQL exitosa
-🔄 Migración automática: Columnas de enlaces, tabla ANUNCIO, CONFIGURACION_GLOBAL y NOTIFICACION verificadas.
-```
+Si deseas conectar el proyecto directamente a la base de datos remota o servidor desplegado en **Render**:
 
-### 6. Abrir el Frontend
+1. **Configurar `.env` para Render:**
+   En la carpeta `backend/.env`, configura las credenciales de tu PostgreSQL hosted en Render:
+   ```env
+   DB_USER=tu_usuario_render
+   DB_PASSWORD=tu_password_render
+   DB_HOST=dpg-xxxxxxxx-a.oregon-postgres.render.com
+   DB_PORT=5432
+   DB_NAME=virtualclass_db
+   PORT=3000
+   ```
+   > 💡 *El código del backend detectará automáticamente que el host no es `localhost` y activará las conexiones SSL requeridas por Render.*
 
-Abre `frontend/index.html` en tu navegador o utiliza un servidor local:
+2. **Despliegue de Backend en Render (Web Service):**
+   - **Environment:** Node
+   - **Build Command:** `npm install` (dentro del directorio `/backend`)
+   - **Start Command:** `npm start` (o `node src/index.js`)
+   - **Environment Variables:** Agregar `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_NAME`, `DB_PORT`.
 
-```bash
-# Opción 1: Live Server (VS Code)
-# Clic derecho en index.html → "Open with Live Server"
+---
 
-# Opción 2: Servidor HTTP simple
-npx serve frontend
-```
+### 🔑 Credenciales de Prueba (Entorno de Demostración)
 
-### 7. Credenciales de prueba
+| Rol | Correo Electrónico | Contraseña |
+|-----|-------------------|------------|
+| 👨‍🏫 **Docente Principal** | `cmendoza@edu.com` | `hash123` |
+| 👨‍🎓 **Alumno Regular** | `agomez@edu.com` | `hash123` |
+| 🛡️ **Administrador** | *Ver script `create_admin.js`* | *Configurable* |
 
-| Rol | Correo | Contraseña |
-|-----|--------|------------|
-| Docente | `cmendoza@edu.com` | `hash123` |
-| Alumno | `agomez@edu.com` | `hash123` |
-
-> **Nota:** Ejecuta `node update_passwords.js` antes de iniciar sesión para que las contraseñas estén correctamente encriptadas con bcrypt.
+> ⚠️ **Nota importante:** En ejecuciones locales, recuerda correr `node update_passwords.js` antes del primer inicio de sesión para que el hash bcrypt coincida.
 
 ---
 
@@ -524,24 +539,30 @@ El proyecto incluye varios scripts de utilidad ubicados en `backend/`:
 
 ## 📸 Capturas de Pantalla
 
-> 📌 *Agrega capturas de pantalla de las vistas principales del sistema en la carpeta `documents/screenshots/` y actualiza esta sección.*
+<p align="center">
+  <b>Portal de Acceso (Login)</b><br/>
+  <img src="documents/screenshots/01_login.png" alt="Portal de Acceso" width="90%"/>
+</p>
 
-<!--
-### Portal de Acceso (Login)
-![Login](documents/screenshots/login.png)
+<p align="center">
+  <b>Dashboard Principal con Gráficos Interactivos (Chart.js)</b><br/>
+  <img src="documents/screenshots/02_dashboard.png" alt="Dashboard Principal" width="90%"/>
+</p>
 
-### Dashboard del Alumno
-![Dashboard](documents/screenshots/dashboard_alumno.png)
+<p align="center">
+  <b>Estructura Modular del Curso por Unidades</b><br/>
+  <img src="documents/screenshots/03_clase_detalle.png" alt="Detalle de Clase" width="90%"/>
+</p>
 
-### Vista de Clase
-![Clase](documents/screenshots/clase_detalle.png)
+<p align="center">
+  <b>Gestión y Consulta de Calificaciones</b><br/>
+  <img src="documents/screenshots/04_calificaciones.png" alt="Calificaciones" width="90%"/>
+</p>
 
-### Panel de Administración
-![Admin](documents/screenshots/admin_panel.png)
-
-### Calificaciones
-![Calificaciones](documents/screenshots/calificaciones.png)
--->
+<p align="center">
+  <b>Panel de Administración e Incidencias</b><br/>
+  <img src="documents/screenshots/05_admin_panel.png" alt="Panel de Administración" width="90%"/>
+</p>
 
 ---
 
