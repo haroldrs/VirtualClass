@@ -1,0 +1,596 @@
+<p align="center">
+  <img src="frontend/source/virtuclass_logo.png" alt="VirtuClass Logo" width="200"/>
+</p>
+
+<h1 align="center">VirtuClass</h1>
+
+<p align="center">
+  <strong>Plataforma de Gestión Académica Virtual</strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-v18+-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js"/>
+  <img src="https://img.shields.io/badge/Express-v5-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express"/>
+  <img src="https://img.shields.io/badge/PostgreSQL-15+-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL"/>
+  <img src="https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white" alt="Bootstrap"/>
+  <img src="https://img.shields.io/badge/Google_Drive-API-4285F4?style=for-the-badge&logo=googledrive&logoColor=white" alt="Google Drive API"/>
+  <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License"/>
+</p>
+
+<p align="center">
+  Sistema web completo para la gestión de clases virtuales, diseñado para instituciones educativas.<br/>
+  Incluye módulos de matrícula, evaluaciones, asistencia, foros, asesorías, calendario académico, integración con Google Drive, panel de administración y más.
+</p>
+
+---
+
+## 📋 Tabla de Contenidos
+
+- [Descripción General](#-descripción-general)
+- [Características Principales](#-características-principales)
+- [Arquitectura del Proyecto](#-arquitectura-del-proyecto)
+- [Stack Tecnológico](#-stack-tecnológico)
+- [Estructura del Proyecto](#-estructura-del-proyecto)
+- [Modelo de Base de Datos](#-modelo-de-base-de-datos)
+- [API REST — Endpoints](#-api-rest--endpoints)
+- [Instalación y Configuración](#-instalación-y-configuración)
+- [Variables de Entorno](#-variables-de-entorno)
+- [Scripts Utilitarios](#-scripts-utilitarios)
+- [Capturas de Pantalla](#-capturas-de-pantalla)
+- [Roadmap](#-roadmap)
+- [Contribuciones](#-contribuciones)
+- [Licencia](#-licencia)
+
+---
+
+## 🎯 Descripción General
+
+**VirtuClass** es una plataforma de gestión académica virtual de código abierto, construida como una aplicación web fullstack. Permite a instituciones educativas administrar todo su ciclo académico: desde la creación de cursos y clases, hasta la gestión de evaluaciones, calificaciones, asistencia, foros de discusión y asesorías docente-alumno.
+
+El sistema implementa un esquema de roles (Docente, Alumno, Administrador) con vistas y funcionalidades diferenciadas, ofreciendo dashboards con métricas de rendimiento impulsados por **Chart.js**, integración con **Google Drive** para la entrega de archivos y un completo panel de administración para la gestión institucional.
+
+### ¿Por qué VirtuClass?
+
+| Problema | Solución |
+|---|---|
+| Plataformas educativas genéricas que no se adaptan al flujo latinoamericano | Diseño centrado en el flujo académico de universidades e institutos de LATAM |
+| Sistemas sin integración de almacenamiento en la nube | Entrega de evaluaciones directamente a Google Drive del docente |
+| Falta de visibilidad del rendimiento | Dashboards interactivos con métricas por rol |
+| Comunicación dispersa entre docentes y alumnos | Foros, asesorías y notificaciones integradas |
+
+---
+
+## ✨ Características Principales
+
+### 👨‍🎓 Portal del Alumno
+- **Dashboard personal** con métricas de rendimiento y gráficos interactivos
+- **Matrícula** en clases disponibles
+- **Vista de clases** con contenido modular organizado por unidades
+- **Entrega de evaluaciones** con subida de archivos a Google Drive
+- **Consulta de calificaciones** con promedios ponderados
+- **Registro de asistencia** (presente, tardanza, ausente)
+- **Foros de discusión** por curso
+- **Solicitud de asesorías** individuales o grupales
+- **Calendario académico** con eventos y evaluaciones
+- **Notificaciones** en tiempo real (campana de notificaciones)
+
+### 👨‍🏫 Portal del Docente
+- **Dashboard de rendimiento** con KPIs por curso
+- **Gestión de contenido modular** (unidades, módulos, recursos)
+- **Creación y calificación** de evaluaciones
+- **Control de asistencia** por sesión
+- **Gestión de grupos** de estudiantes
+- **Moderación de foros** con anuncios fijados
+- **Administración de asesorías** (confirmar, rechazar)
+- **Calendario académico** con sincronización automática de evaluaciones
+
+### 🛡️ Panel de Administración
+- **CRUD completo** de usuarios, cursos y clases
+- **Asignación de roles** y docentes a clases
+- **Gestión de anuncios institucionales** con niveles de urgencia
+- **Configuración global** de la plataforma (nombre, periodo, auto-matrícula)
+- **Gestión de incidencias** / tickets de soporte
+- **Bitácora de actividades** con historial de acciones administrativas
+
+---
+
+## 🏗️ Arquitectura del Proyecto
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        CLIENTE (Frontend)                       │
+│  HTML5 + Bootstrap 5.3 + JavaScript Vanilla + Chart.js + Axios  │
+└──────────────────────────────┬──────────────────────────────────┘
+                               │ HTTP/REST (JSON)
+                               ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                      SERVIDOR (Backend)                         │
+│               Node.js + Express 5 + CORS                        │
+│                                                                 │
+│  ┌─────────────────────────────────────────────────────────┐    │
+│  │              Capa de Rutas (Routes)                     │    │
+│  │  /api/usuarios · /api/cursos · /api/clase · /api/foros  │    │
+│  │  /api/evaluaciones · /api/calificaciones · /api/admin   │    │
+│  │  /api/asistencia · /api/asesorias · /api/calendario     │    │
+│  │  /api/recursos · /api/grupos · /api/drive · /api/...    │    │
+│  └────────────────────────┬────────────────────────────────┘    │
+│  ┌────────────────────────▼────────────────────────────────┐    │
+│  │           Capa de Controladores (Controllers)           │    │
+│  └────────────────────────┬────────────────────────────────┘    │
+│  ┌────────────────────────▼────────────────────────────────┐    │
+│  │              Capa de Modelos (Models)                   │    │
+│  └────────────────────────┬────────────────────────────────┘    │
+└───────────────────────────┼─────────────────────────────────────┘
+                            │ SQL (pg driver)
+                            ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                    BASE DE DATOS                                │
+│              PostgreSQL 15+ (23 tablas)                         │
+│      + Auto-migración al iniciar el servidor                    │
+└──────────────────────────┬──────────────────────────────────────┘
+                           │
+                           ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                  SERVICIOS EXTERNOS                             │
+│              Google Drive API (googleapis)                      │
+│         Almacenamiento de archivos de evaluaciones              │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+El backend sigue una **arquitectura modular MVC** (Model-View-Controller), donde cada dominio funcional (usuarios, cursos, evaluaciones, etc.) está encapsulado en su propio módulo con archivos `routes`, `controller` y `model` separados.
+
+---
+
+## 🛠️ Stack Tecnológico
+
+### Frontend
+| Tecnología | Uso |
+|---|---|
+| **HTML5** | Estructura semántica de las vistas |
+| **CSS3 / Bootstrap 5.3** | Diseño responsivo, glassmorphism, componentes UI |
+| **JavaScript (ES6+)** | Lógica del cliente, interacciones dinámicas |
+| **Axios** | Cliente HTTP para comunicación con la API REST |
+| **Chart.js** | Gráficos interactivos en dashboards de rendimiento |
+| **Bootstrap Icons** | Iconografía consistente en toda la interfaz |
+
+### Backend
+| Tecnología | Uso |
+|---|---|
+| **Node.js** | Runtime del servidor |
+| **Express 5** | Framework HTTP, enrutamiento y middlewares |
+| **pg (node-postgres)** | Driver nativo para PostgreSQL |
+| **bcryptjs** | Hashing seguro de contraseñas |
+| **googleapis** | Integración con Google Drive API |
+| **multer** | Procesamiento de archivos (upload de evaluaciones) |
+| **dotenv** | Gestión de variables de entorno |
+| **cors** | Control de acceso entre orígenes |
+
+### Base de Datos
+| Tecnología | Uso |
+|---|---|
+| **PostgreSQL 15+** | RDBMS principal con 23+ tablas normalizadas |
+| **Auto-migración** | Script de migración automática al arrancar el servidor |
+
+### Despliegue
+| Servicio | Uso |
+|---|---|
+| **Render** | Hosting del backend (Node.js) y base de datos PostgreSQL |
+| **Google Drive** | Almacenamiento de archivos de evaluaciones |
+
+---
+
+## 📁 Estructura del Proyecto
+
+```
+VirtualClass/
+├── 📄 README.md                          # Documentación principal
+├── 📄 CONTRIBUTING.md                    # Guía de contribución
+├── 📄 LICENSE                            # Licencia MIT
+├── 📄 .gitignore                         # Archivos ignorados por Git
+│
+├── 📂 backend/                           # Servidor API REST
+│   ├── 📄 package.json                   # Dependencias del backend
+│   ├── 📄 database.sql                   # Schema completo + datos seed
+│   ├── 📄 .env.example                   # Plantilla de variables de entorno
+│   ├── 📄 create_admin.js                # Script: crear usuario administrador
+│   ├── 📄 update_passwords.js            # Script: encriptar contraseñas de prueba
+│   ├── 📄 migrate_*.js                   # Scripts de migración de datos
+│   │
+│   └── 📂 src/                           # Código fuente del servidor
+│       ├── 📄 index.js                   # Entry point — Express app
+│       ├── 📄 app.js                     # Configuración de la app
+│       │
+│       ├── 📂 config/                    # Configuración
+│       │   └── 📄 db.js                  # Conexión PostgreSQL + auto-migraciones
+│       │
+│       ├── 📂 middlewares/               # Middlewares de Express
+│       │
+│       ├── 📂 utils/                     # Utilidades
+│       │   └── 📄 drive.js               # Helper de Google Drive API
+│       │
+│       └── 📂 modules/                   # Módulos del dominio (MVC)
+│           ├── 📂 usuarios/              # Autenticación, registro, perfil
+│           ├── 📂 cursos/                # CRUD de cursos
+│           ├── 📂 clase/                 # Clases + estructura modular
+│           ├── 📂 evaluaciones/          # Evaluaciones y entregas
+│           ├── 📂 calificaciones/        # Notas y promedios
+│           ├── 📂 asistencia/            # Control de asistencia
+│           ├── 📂 recursos/              # Material educativo
+│           ├── 📂 foros/                 # Foros de discusión
+│           ├── 📂 asesorias/             # Asesorías docente-alumno
+│           ├── 📂 calendario/            # Calendario académico
+│           ├── 📂 grupos/                # Grupos de estudiantes
+│           ├── 📂 admin/                 # Panel de administración
+│           ├── 📂 anuncios/              # Anuncios institucionales
+│           ├── 📂 drive/                 # Integración Google Drive
+│           └── 📂 notificaciones/        # Sistema de notificaciones
+│
+├── 📂 frontend/                          # Interfaz de usuario
+│   ├── 📄 index.html                    # Login (portal de acceso)
+│   ├── 📄 registro.html                 # Registro de nuevos usuarios
+│   ├── 📄 inicio.html                   # Home del alumno/docente
+│   ├── 📄 dashboard.html                # Panel principal
+│   ├── 📄 clase-detalle.html            # Vista detallada de clase
+│   ├── 📄 calificaciones.html           # Consulta de calificaciones
+│   ├── 📄 agenda.html                   # Calendario académico
+│   ├── 📄 foro.html                     # Foros de discusión
+│   ├── 📄 asesorias.html                # Gestión de asesorías
+│   ├── 📄 perfil.html                   # Perfil y configuración
+│   ├── 📄 admin.html                    # Panel de administración
+│   │
+│   ├── 📂 assets/                       # Recursos estáticos
+│   │   ├── 📂 js/                       # Scripts del frontend
+│   │   │   ├── 📄 utils.js              # Utilidades compartidas
+│   │   │   ├── 📄 login.js              # Lógica de autenticación
+│   │   │   ├── 📄 clase-detalle.js      # Lógica de vista de clase
+│   │   │   ├── 📄 admin.js              # Lógica del panel admin
+│   │   │   └── 📄 ...                   # Un JS por cada vista HTML
+│   │   └── 📂 images/                   # Imágenes y logo
+│   │
+│   └── 📂 source/                       # Assets de diseño
+│       └── 📄 virtuclass_logo.png       # Logo de VirtuClass
+│
+└── 📂 documents/                         # Documentación adicional
+```
+
+---
+
+## 🗄️ Modelo de Base de Datos
+
+El sistema utiliza **23+ tablas** en PostgreSQL con un esquema relacional normalizado. A continuación se presenta el diagrama entidad-relación simplificado:
+
+```
+┌──────────┐     ┌──────────────┐     ┌──────────┐
+│ USUARIO  │────▶│ USUARIO_ROL  │◀────│   ROL    │
+└────┬─────┘     └──────────────┘     └──────────┘
+     │
+     ├──── MATRICULA ──── CLASE ──── CURSO
+     │                      │
+     │         ┌────────────┼─────────────┐
+     │         ▼            ▼             ▼
+     │    UNIDAD       SESION_CLASE   MODULO_CLASE
+     │                      │             │
+     │                 ASISTENCIA     RECURSOS
+     │                            EVALUACION
+     │                                │
+     ├──── NOTA ──────────────────────┘
+     ├──── ENTREGA_EVALUACION ────────┘
+     │
+     ├──── GRUPO ──── GRUPO_ESTUDIANTE
+     ├──── ASESORIA ──── PARTICIPANTE_ASESORIA
+     ├──── FORO ──── TEMA_FORO ──── RESPUESTA_FORO
+     ├──── CALENDARIO_ACADEMICO
+     ├──── NOTIFICACION
+     └──── INCIDENCIA_SOPORTE
+```
+
+### Tablas Principales
+
+| Tabla | Descripción |
+|---|---|
+| `USUARIO` | Usuarios del sistema (docentes, alumnos, administradores) |
+| `ROL` / `USUARIO_ROL` | Sistema de roles con relación muchos a muchos |
+| `CURSO` / `CLASE` | Catálogo de cursos y sus instancias (secciones por periodo) |
+| `MATRICULA` | Inscripción de alumnos en clases |
+| `UNIDAD` / `MODULO_CLASE` | Estructura modular del contenido (unidades → módulos) |
+| `RECURSOS` | Material educativo (PDFs, videos, enlaces, documentos) |
+| `EVALUACION` / `NOTA` | Evaluaciones ponderadas con calificaciones |
+| `ENTREGA_EVALUACION` | Entregas de alumnos con integración Google Drive |
+| `SESION_CLASE` / `ASISTENCIA` | Sesiones programadas y control de asistencia |
+| `ASESORIA` / `PARTICIPANTE_ASESORIA` | Asesorías docente-alumno |
+| `FORO` / `TEMA_FORO` / `RESPUESTA_FORO` | Foros de discusión por clase |
+| `CALENDARIO_ACADEMICO` | Eventos académicos tipificados |
+| `GRUPO` / `GRUPO_ESTUDIANTE` | Grupos de trabajo |
+| `ANUNCIO` | Anuncios institucionales con niveles de urgencia |
+| `CONFIGURACION_GLOBAL` | Configuración dinámica de la plataforma |
+| `NOTIFICACION` | Sistema de notificaciones por usuario |
+| `INCIDENCIA_SOPORTE` | Tickets de soporte técnico |
+
+---
+
+## 🔌 API REST — Endpoints
+
+La API sigue convenciones RESTful con prefijo `/api`. A continuación los endpoints organizados por módulo:
+
+### Autenticación y Usuarios (`/api/usuarios`)
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `POST` | `/api/usuarios/registro` | Registrar nuevo usuario |
+| `POST` | `/api/usuarios/login` | Iniciar sesión |
+| `GET` | `/api/usuarios/:id` | Obtener perfil de usuario |
+| `PUT` | `/api/usuarios/:id` | Actualizar perfil |
+| `PUT` | `/api/usuarios/:id/password` | Cambiar contraseña |
+| `POST` | `/api/usuarios/:id/incidencias` | Crear ticket de soporte |
+
+### Cursos (`/api/cursos`)
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET` | `/api/cursos` | Listar todos los cursos |
+| `POST` | `/api/cursos` | Crear nuevo curso |
+
+### Clases (`/api/clase`)
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET` | `/api/clase` | Listar clases |
+| `GET` | `/api/clase/:id` | Detalle de una clase |
+| `POST` | `/api/clase` | Crear nueva clase |
+
+### Evaluaciones (`/api/evaluaciones`)
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET` | `/api/evaluaciones/clase/:id` | Evaluaciones de una clase |
+| `POST` | `/api/evaluaciones` | Crear evaluación |
+| `POST` | `/api/evaluaciones/entrega` | Registrar entrega |
+
+### Calificaciones (`/api/calificaciones`)
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET` | `/api/calificaciones/alumno/:id` | Calificaciones del alumno |
+| `GET` | `/api/calificaciones/clase/:id` | Calificaciones por clase |
+| `POST` | `/api/calificaciones` | Registrar nota |
+
+### Asistencia (`/api/asistencia`)
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET` | `/api/asistencia/sesion/:id` | Asistencia por sesión |
+| `POST` | `/api/asistencia` | Registrar asistencia |
+
+### Foros (`/api/foros`)
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET` | `/api/foros/clase/:id` | Foros de una clase |
+| `POST` | `/api/foros/tema` | Crear tema en foro |
+| `POST` | `/api/foros/respuesta` | Responder a un tema |
+
+### Asesorías (`/api/asesorias`)
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET` | `/api/asesorias/docente/:id` | Asesorías del docente |
+| `POST` | `/api/asesorias` | Solicitar asesoría |
+| `PUT` | `/api/asesorias/:id/estado` | Cambiar estado |
+
+### Calendario (`/api/calendario`)
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET` | `/api/calendario/clase/:id` | Eventos de una clase |
+| `POST` | `/api/calendario` | Crear evento |
+
+### Administración (`/api/admin`)
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET` | `/api/admin/usuarios` | Listar todos los usuarios |
+| `GET` | `/api/admin/estadisticas` | Estadísticas globales |
+| `PUT` | `/api/admin/usuarios/:id/roles` | Gestionar roles |
+| `GET` | `/api/admin/configuracion` | Obtener configuración global |
+| `PUT` | `/api/admin/configuracion` | Actualizar configuración |
+
+### Otros Módulos
+| Módulo | Base | Descripción |
+|--------|------|-------------|
+| Recursos | `/api/recursos` | Material educativo por clase |
+| Grupos | `/api/grupos` | Grupos de trabajo |
+| Estructura Modular | `/api/modular` | Unidades y módulos de contenido |
+| Anuncios | `/api/anuncios` | Comunicados institucionales |
+| Google Drive | `/api/drive` | Subida de archivos a Drive |
+| Notificaciones | `/api/notificaciones` | Notificaciones por usuario |
+
+---
+
+## 🚀 Instalación y Configuración
+
+### Prerrequisitos
+
+- [Node.js](https://nodejs.org/) v18 o superior
+- [PostgreSQL](https://www.postgresql.org/) 15 o superior
+- [Git](https://git-scm.com/)
+- (Opcional) Credenciales de Google Drive API para la funcionalidad de subida de archivos
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/haroldrs/VirtualClass.git
+cd VirtualClass
+```
+
+### 2. Configurar la Base de Datos
+
+```bash
+# Crear la base de datos en PostgreSQL
+psql -U postgres -c "CREATE DATABASE DB_VirtualClass;"
+
+# Ejecutar el schema y los datos seed
+psql -U postgres -d DB_VirtualClass -f backend/database.sql
+```
+
+### 3. Configurar las variables de entorno
+
+```bash
+# Copiar la plantilla
+cp backend/.env.example backend/.env
+
+# Editar con tus credenciales
+nano backend/.env
+```
+
+### 4. Instalar dependencias
+
+```bash
+# Backend
+cd backend
+npm install
+
+# Encriptar contraseñas de los datos de prueba
+node update_passwords.js
+```
+
+### 5. Iniciar el servidor
+
+```bash
+# Modo desarrollo (con recarga automática)
+npx nodemon src/index.js
+
+# Modo producción
+npm start
+```
+
+Si la configuración es correcta, verás:
+```
+🚀 Servidor corriendo en http://localhost:3000
+✅ Conexión a la base de datos PostgreSQL exitosa
+🔄 Migración automática: Columnas de enlaces, tabla ANUNCIO, CONFIGURACION_GLOBAL y NOTIFICACION verificadas.
+```
+
+### 6. Abrir el Frontend
+
+Abre `frontend/index.html` en tu navegador o utiliza un servidor local:
+
+```bash
+# Opción 1: Live Server (VS Code)
+# Clic derecho en index.html → "Open with Live Server"
+
+# Opción 2: Servidor HTTP simple
+npx serve frontend
+```
+
+### 7. Credenciales de prueba
+
+| Rol | Correo | Contraseña |
+|-----|--------|------------|
+| Docente | `cmendoza@edu.com` | `hash123` |
+| Alumno | `agomez@edu.com` | `hash123` |
+
+> **Nota:** Ejecuta `node update_passwords.js` antes de iniciar sesión para que las contraseñas estén correctamente encriptadas con bcrypt.
+
+---
+
+## 🔐 Variables de Entorno
+
+Crea un archivo `backend/.env` basándote en `backend/.env.example`:
+
+```env
+# ── Base de Datos ──────────────────────────
+DB_USER=postgres
+DB_PASSWORD=tu_contraseña
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=DB_VirtualClass
+PORT=3000
+
+# ── Google Drive (Opcional) ────────────────
+GOOGLE_DRIVE_FOLDER_ID=tu_folder_id
+GOOGLE_CLIENT_ID=tu_client_id
+GOOGLE_CLIENT_SECRET=tu_client_secret
+GOOGLE_REFRESH_TOKEN=tu_refresh_token
+```
+
+---
+
+## 🧰 Scripts Utilitarios
+
+El proyecto incluye varios scripts de utilidad ubicados en `backend/`:
+
+| Script | Descripción |
+|--------|-------------|
+| `update_passwords.js` | Encripta las contraseñas de prueba con bcrypt |
+| `create_admin.js` | Crea un usuario administrador en la base de datos |
+| `migrate_data_to_modular.js` | Migra datos a la estructura modular (unidades/módulos) |
+| `migrate_modules.js` | Migración de módulos de contenido |
+| `migrate_asistencia.js` | Migración del sistema de asistencia |
+| `migrate_driver.js` | Migración de datos del driver |
+| `migrate_evaluaciones_drive.js` | Migración de evaluaciones con Google Drive |
+| `sync_existing_classes.js` | Sincroniza clases existentes con la nueva estructura |
+
+---
+
+## 📸 Capturas de Pantalla
+
+> 📌 *Agrega capturas de pantalla de las vistas principales del sistema en la carpeta `documents/screenshots/` y actualiza esta sección.*
+
+<!--
+### Portal de Acceso (Login)
+![Login](documents/screenshots/login.png)
+
+### Dashboard del Alumno
+![Dashboard](documents/screenshots/dashboard_alumno.png)
+
+### Vista de Clase
+![Clase](documents/screenshots/clase_detalle.png)
+
+### Panel de Administración
+![Admin](documents/screenshots/admin_panel.png)
+
+### Calificaciones
+![Calificaciones](documents/screenshots/calificaciones.png)
+-->
+
+---
+
+## 🗺️ Roadmap
+
+- [x] Autenticación con bcrypt (registro/login)
+- [x] CRUD de cursos y clases
+- [x] Matrícula de alumnos
+- [x] Evaluaciones con porcentaje ponderado
+- [x] Calificaciones y promedios automáticos
+- [x] Control de asistencia por sesión
+- [x] Foros de discusión con anuncios fijados
+- [x] Asesorías docente-alumno (individuales y grupales)
+- [x] Calendario académico con sincronización de evaluaciones
+- [x] Integración con Google Drive para entregas
+- [x] Panel de administración completo
+- [x] Sistema de notificaciones
+- [x] Estructura modular de contenido (unidades/módulos)
+- [x] Dashboard con gráficos Chart.js diferenciados por rol
+- [x] Anuncios institucionales con niveles de urgencia
+- [x] Configuración global dinámica de la plataforma
+- [x] Tickets de soporte / incidencias
+- [ ] Autenticación con JWT
+- [ ] Sistema de mensajería directa entre usuarios
+- [ ] Exportación de calificaciones a PDF/Excel
+- [ ] Modo oscuro en el frontend
+- [ ] Tests automatizados (Jest + Supertest)
+- [ ] Contenedorización con Docker
+
+---
+
+## 🤝 Contribuciones
+
+¡Las contribuciones son bienvenidas! Por favor lee la [Guía de Contribución](CONTRIBUTING.md) antes de enviar un Pull Request.
+
+1. Haz un Fork del proyecto
+2. Crea tu rama de funcionalidad (`git checkout -b feature/NuevaFuncionalidad`)
+3. Haz commit de tus cambios (`git commit -m 'Feat: Agregar nueva funcionalidad'`)
+4. Haz push a la rama (`git push origin feature/NuevaFuncionalidad`)
+5. Abre un Pull Request
+
+---
+
+## 📄 Licencia
+
+Este proyecto está bajo la **Licencia MIT**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
+
+---
+
+<p align="center">
+  Desarrollado con ❤️ para la educación virtual
+</p>
