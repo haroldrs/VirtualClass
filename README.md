@@ -183,74 +183,74 @@ El backend sigue una **arquitectura modular MVC** (Model-View-Controller), donde
 
 ```
 VirtualClass/
-├── 📄 README.md                          # Documentación principal
-├── 📄 CONTRIBUTING.md                    # Guía de contribución
-├── 📄 LICENSE                            # Licencia MIT
-├── 📄 .gitignore                         # Archivos ignorados por Git
+├──  README.md                          # Documentación principal
+├──  CONTRIBUTING.md                    # Guía de contribución
+├──  LICENSE                            # Licencia MIT
+├──  .gitignore                         # Archivos ignorados por Git
 │
-├── 📂 backend/                           # Servidor API REST
-│   ├── 📄 package.json                   # Dependencias del backend
-│   ├── 📄 database.sql                   # Schema completo + datos seed
-│   ├── 📄 .env.example                   # Plantilla de variables de entorno
-│   ├── 📄 create_admin.js                # Script: crear usuario administrador
-│   ├── 📄 update_passwords.js            # Script: encriptar contraseñas de prueba
-│   ├── 📄 migrate_*.js                   # Scripts de migración de datos
+├──  backend/                           # Servidor API REST
+│   ├──  package.json                   # Dependencias del backend
+│   ├──  database.sql                   # Schema completo + datos seed
+│   ├──  .env.example                   # Plantilla de variables de entorno
+│   ├──  create_admin.js                # Script: crear usuario administrador
+│   ├──  update_passwords.js            # Script: encriptar contraseñas de prueba
+│   ├──  migrate_*.js                   # Scripts de migración de datos
 │   │
-│   └── 📂 src/                           # Código fuente del servidor
-│       ├── 📄 index.js                   # Entry point — Express app
-│       ├── 📄 app.js                     # Configuración de la app
+│   └──  src/                           # Código fuente del servidor
+│       ├──  index.js                   # Entry point — Express app
+│       ├──  app.js                     # Configuración de la app
 │       │
-│       ├── 📂 config/                    # Configuración
-│       │   └── 📄 db.js                  # Conexión PostgreSQL + auto-migraciones
+│       ├──  config/                    # Configuración
+│       │   └──  db.js                  # Conexión PostgreSQL + auto-migraciones
 │       │
-│       ├── 📂 middlewares/               # Middlewares de Express
+│       ├──  middlewares/               # Middlewares de Express
 │       │
-│       ├── 📂 utils/                     # Utilidades
-│       │   └── 📄 drive.js               # Helper de Google Drive API
+│       ├──  utils/                     # Utilidades
+│       │   └──  drive.js               # Helper de Google Drive API
 │       │
-│       └── 📂 modules/                   # Módulos del dominio (MVC)
-│           ├── 📂 usuarios/              # Autenticación, registro, perfil
-│           ├── 📂 cursos/                # CRUD de cursos
-│           ├── 📂 clase/                 # Clases + estructura modular
-│           ├── 📂 evaluaciones/          # Evaluaciones y entregas
-│           ├── 📂 calificaciones/        # Notas y promedios
-│           ├── 📂 asistencia/            # Control de asistencia
-│           ├── 📂 recursos/              # Material educativo
-│           ├── 📂 foros/                 # Foros de discusión
-│           ├── 📂 asesorias/             # Asesorías docente-alumno
-│           ├── 📂 calendario/            # Calendario académico
-│           ├── 📂 grupos/                # Grupos de estudiantes
-│           ├── 📂 admin/                 # Panel de administración
-│           ├── 📂 anuncios/              # Anuncios institucionales
-│           ├── 📂 drive/                 # Integración Google Drive
-│           └── 📂 notificaciones/        # Sistema de notificaciones
+│       └──  modules/                   # Módulos del dominio (MVC)
+│           ├──  usuarios/              # Autenticación, registro, perfil
+│           ├──  cursos/                # CRUD de cursos
+│           ├──  clase/                 # Clases + estructura modular
+│           ├──  evaluaciones/          # Evaluaciones y entregas
+│           ├──  calificaciones/        # Notas y promedios
+│           ├──  asistencia/            # Control de asistencia
+│           ├──  recursos/              # Material educativo
+│           ├──  foros/                 # Foros de discusión
+│           ├──  asesorias/             # Asesorías docente-alumno
+│           ├──  calendario/            # Calendario académico
+│           ├──  grupos/                # Grupos de estudiantes
+│           ├──  admin/                 # Panel de administración
+│           ├──  anuncios/              # Anuncios institucionales
+│           ├──  drive/                 # Integración Google Drive
+│           └──  notificaciones/        # Sistema de notificaciones
 │
-├── 📂 frontend/                          # Interfaz de usuario
-│   ├── 📄 index.html                    # Login (portal de acceso)
-│   ├── 📄 registro.html                 # Registro de nuevos usuarios
-│   ├── 📄 inicio.html                   # Home del alumno/docente
-│   ├── 📄 dashboard.html                # Panel principal
-│   ├── 📄 clase-detalle.html            # Vista detallada de clase
-│   ├── 📄 calificaciones.html           # Consulta de calificaciones
-│   ├── 📄 agenda.html                   # Calendario académico
-│   ├── 📄 foro.html                     # Foros de discusión
-│   ├── 📄 asesorias.html                # Gestión de asesorías
-│   ├── 📄 perfil.html                   # Perfil y configuración
-│   ├── 📄 admin.html                    # Panel de administración
+├──  frontend/                          # Interfaz de usuario
+│   ├──  index.html                    # Login (portal de acceso)
+│   ├──  registro.html                 # Registro de nuevos usuarios
+│   ├──  inicio.html                   # Home del alumno/docente
+│   ├──  dashboard.html                # Panel principal
+│   ├──  clase-detalle.html            # Vista detallada de clase
+│   ├──  calificaciones.html           # Consulta de calificaciones
+│   ├──  agenda.html                   # Calendario académico
+│   ├──  foro.html                     # Foros de discusión
+│   ├──  asesorias.html                # Gestión de asesorías
+│   ├──  perfil.html                   # Perfil y configuración
+│   ├──  admin.html                    # Panel de administración
 │   │
-│   ├── 📂 assets/                       # Recursos estáticos
-│   │   ├── 📂 js/                       # Scripts del frontend
-│   │   │   ├── 📄 utils.js              # Utilidades compartidas
-│   │   │   ├── 📄 login.js              # Lógica de autenticación
-│   │   │   ├── 📄 clase-detalle.js      # Lógica de vista de clase
-│   │   │   ├── 📄 admin.js              # Lógica del panel admin
-│   │   │   └── 📄 ...                   # Un JS por cada vista HTML
-│   │   └── 📂 images/                   # Imágenes y logo
+│   ├──  assets/                       # Recursos estáticos
+│   │   ├──  js/                       # Scripts del frontend
+│   │   │   ├──  utils.js              # Utilidades compartidas
+│   │   │   ├──  login.js              # Lógica de autenticación
+│   │   │   ├──  clase-detalle.js      # Lógica de vista de clase
+│   │   │   ├──  admin.js              # Lógica del panel admin
+│   │   │   └──  ...                   # Un JS por cada vista HTML
+│   │   └──  images/                   # Imágenes y logo
 │   │
-│   └── 📂 source/                       # Assets de diseño
-│       └── 📄 virtuclass_logo.png       # Logo de VirtuClass
+│   └──  source/                       # Assets de diseño
+│       └──  virtuclass_logo.png       # Logo de VirtuClass
 │
-└── 📂 documents/                         # Documentación adicional
+└──  documents/                         # Documentación adicional
 ```
 
 ---
