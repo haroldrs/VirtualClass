@@ -32,14 +32,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const offcanvasRevision = new bootstrap.Offcanvas(document.getElementById('offcanvasRevision'));
 
     // URL base del API modular
-    const API_MODULAR = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:')
-        ? 'http://localhost:3000/api/modular'
-        : 'https://virtualclass-sm1i.onrender.com/api/modular';
+    const API_MODULAR = `${API_BASE_URL}/api/modular`;
 
     // URL base del API clase
-    const API_CLASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:')
-        ? 'http://localhost:3000/api/clase'
-        : 'https://virtualclass-sm1i.onrender.com/api/clase';
+    const API_CLASE = `${API_BASE_URL}/api/clase`;
 
     let currentClaseData = {};
 
@@ -424,7 +420,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             btn.addEventListener('click', async (e) => {
                 if (!confirm('¿Seguro que deseas anular y borrar tu entrega actual?')) return;
                 try {
-                    const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/evaluaciones/entrega/${e.currentTarget.dataset.id}/${currentUser.id_usuario}`, { method: 'DELETE' });
+                    const res = await fetch(`${API_BASE_URL}/api/evaluaciones/entrega/${e.currentTarget.dataset.id}/${currentUser.id_usuario}`, { method: 'DELETE' });
                     if (res.ok) {
                         alert('Entrega anulada correctamente');
                         await cargarEstructuraModular();
@@ -552,7 +548,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             btn.addEventListener('click', async (e) => {
                 if (!confirm('¿Seguro que deseas eliminar esta evaluación?')) return;
                 try {
-                    await fetch(`https://virtualclass-sm1i.onrender.com/api/evaluaciones/${btn.dataset.id}`, { method: 'DELETE' });
+                    await fetch(`${API_BASE_URL}/api/evaluaciones/${btn.dataset.id}`, { method: 'DELETE' });
                     await cargarEstructuraModular();
                 } catch (e) { console.error(e); }
             });
@@ -588,7 +584,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 modalAsistencia.show();
 
                 try {
-                    const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/asistencia/${idClase}/modulo/${idModulo}`);
+                    const res = await fetch(`${API_BASE_URL}/api/asistencia/${idClase}/modulo/${idModulo}`);
                     const alumnos = await res.json();
 
                     tbody.innerHTML = '';
@@ -629,7 +625,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         radio.addEventListener('change', async (ev) => {
                             const rb = ev.target;
                             try {
-                                await fetch('https://virtualclass-sm1i.onrender.com/api/asistencia/marcar', {
+                                await fetch(`${API_BASE_URL}/api/asistencia/marcar`, {
                                     method: 'POST',
                                     headers: { 'Content-Type': 'application/json' },
                                     body: JSON.stringify({
@@ -828,7 +824,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (modo === 'editar') {
                 formData.append('eliminar_archivo', document.getElementById('actSemanaEliminarArchivo').value);
-                const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/evaluaciones/${modalEl.getAttribute('data-id')}?idClase=${idClase}`, {
+                const res = await fetch(`${API_BASE_URL}/api/evaluaciones/${modalEl.getAttribute('data-id')}?idClase=${idClase}`, {
                     method: 'PUT',
                     body: formData
                 });
@@ -915,7 +911,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     async function cargarSesiones() {
         try {
-            const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/clase/${idClase}/sesiones`);
+            const res = await fetch(`${API_BASE_URL}/api/clase/${idClase}/sesiones`);
             const sesiones = await res.json();
 
             if (res.ok) {
@@ -964,7 +960,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     async function cargarRecursos() {
         try {
-            const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/recursos/${idClase}`);
+            const res = await fetch(`${API_BASE_URL}/api/recursos/${idClase}`);
             const recursos = await res.json();
 
             if (res.ok) {
@@ -1011,7 +1007,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     async function cargarActividades() {
         try {
-            const url = `https://virtualclass-sm1i.onrender.com/api/evaluaciones/${idClase}/${currentUser.id_usuario}?rol=${encodeURIComponent(currentUser.rol)}`;
+            const url = `${API_BASE_URL}/api/evaluaciones/${idClase}/${currentUser.id_usuario}?rol=${encodeURIComponent(currentUser.rol)}`;
             const res = await fetch(url);
             const actividades = await res.json();
 
@@ -1077,7 +1073,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     async function cargarCompañeros() {
         try {
-            const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/asistencia/${idClase}/alumnos`);
+            const res = await fetch(`${API_BASE_URL}/api/asistencia/${idClase}/alumnos`);
             const alumnos = await res.json();
             const lista = document.getElementById('listaCompañeros');
             lista.innerHTML = '';
@@ -1104,7 +1100,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     async function cargarPorcentajeAsistencia() {
         try {
-            const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/asistencia/${idClase}/alumno/${currentUser.id_usuario}`);
+            const res = await fetch(`${API_BASE_URL}/api/asistencia/${idClase}/alumno/${currentUser.id_usuario}`);
             const data = await res.json();
             if (res.ok) {
                 document.getElementById('asistenciaAlumnoContenedor').classList.remove('d-none');
@@ -1140,8 +1136,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const method = idTema ? 'PUT' : 'POST';
         const url = idTema
-            ? `https://virtualclass-sm1i.onrender.com/api/clase/sesiones/${idTema}`
-            : `https://virtualclass-sm1i.onrender.com/api/clase/${idClase}/sesiones`;
+            ? `${API_BASE_URL}/api/clase/sesiones/${idTema}`
+            : `${API_BASE_URL}/api/clase/${idClase}/sesiones`;
 
         try {
             const res = await fetch(url, {
@@ -1184,7 +1180,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 formData.append('archivo', archivo);
             }
 
-            const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/recursos/${idClase}`, {
+            const res = await fetch(`${API_BASE_URL}/api/recursos/${idClase}`, {
                 method: 'POST',
                 body: formData
             });
@@ -1238,7 +1234,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             btn.addEventListener('click', async (e) => {
                 if (!confirm("¿Seguro que deseas eliminar este tema?")) return;
                 try {
-                    const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/clase/sesiones/${e.target.dataset.id}`, { method: 'DELETE' });
+                    const res = await fetch(`${API_BASE_URL}/api/clase/sesiones/${e.target.dataset.id}`, { method: 'DELETE' });
                     if (res.ok) {
                         await cargarSesiones();
                     } else {
@@ -1260,7 +1256,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const btnElem = e.target.closest('button');
                 if (!confirm("¿Seguro que deseas eliminar este recurso?")) return;
                 try {
-                    const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/recursos/${btnElem.dataset.id}`, { method: 'DELETE' });
+                    const res = await fetch(`${API_BASE_URL}/api/recursos/${btnElem.dataset.id}`, { method: 'DELETE' });
                     if (res.ok) {
                         await cargarRecursos();
                     }
@@ -1278,7 +1274,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!nombre || !peso || !fecha) return alert('Todos los campos son obligatorios');
 
         try {
-            const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/evaluaciones/${idClase}`, {
+            const res = await fetch(`${API_BASE_URL}/api/evaluaciones/${idClase}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ nombre_eva: nombre, porcentaje: peso, fecha_evaluacion: fecha })
@@ -1313,9 +1309,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (url) formData.append('archivoUrl', url);
             if (archivo) formData.append('archivo', archivo);
 
-            const baseUrl = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:')
-                ? 'http://localhost:3000/api'
-                : 'https://virtualclass-sm1i.onrender.com/api';
+            const baseUrl = `${API_BASE_URL}/api`;
 
             const res = await fetch(`${baseUrl}/evaluaciones/entrega`, {
                 method: 'POST',
@@ -1385,7 +1379,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 offcanvasRevision.show();
 
                 try {
-                    const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/evaluaciones/entregas/${idEv}/${idClase}`);
+                    const res = await fetch(`${API_BASE_URL}/api/evaluaciones/entregas/${idEv}/${idClase}`);
                     const alumnos = await res.json();
 
                     container.innerHTML = '';
@@ -1442,7 +1436,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                             btnElem.innerText = '...';
                             try {
-                                await fetch('https://virtualclass-sm1i.onrender.com/api/calificaciones/calificar', {
+                                await fetch(`${API_BASE_URL}/api/calificaciones/calificar`, {
                                     method: 'POST',
                                     headers: { 'Content-Type': 'application/json' },
                                     body: JSON.stringify({
@@ -1470,7 +1464,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     async function cargarGrupos() {
         if (!gruposContainer) return;
         try {
-            const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/grupos/clase/${idClase}?t=${Date.now()}`, { cache: 'no-store' });
+            const res = await fetch(`${API_BASE_URL}/api/grupos/clase/${idClase}?t=${Date.now()}`, { cache: 'no-store' });
             const grupos = await res.json();
 
             gruposContainer.innerHTML = '';
@@ -1523,7 +1517,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             btn.addEventListener('click', async (e) => {
                 if (!confirm("¿Seguro que deseas eliminar este grupo? Se perderán las asignaciones.")) return;
                 try {
-                    const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/grupos/${btn.dataset.id}`, { method: 'DELETE' });
+                    const res = await fetch(`${API_BASE_URL}/api/grupos/${btn.dataset.id}`, { method: 'DELETE' });
                     if (res.ok) await cargarGrupos();
                 } catch (err) { console.error(err); }
             });
@@ -1551,7 +1545,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const nombre = document.getElementById('grupoNombre').value;
             if (!nombre) return alert('El nombre es obligatorio');
             try {
-                const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/grupos/clase/${idClase}`, {
+                const res = await fetch(`${API_BASE_URL}/api/grupos/clase/${idClase}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ nombre_grupo: nombre })
@@ -1570,7 +1564,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const select = document.getElementById('selectAlumnoSinGrupo');
         select.innerHTML = '<option value="">Cargando...</option>';
         try {
-            const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/grupos/clase/${idClase}/sin-grupo?t=${Date.now()}`, { cache: 'no-store' });
+            const res = await fetch(`${API_BASE_URL}/api/grupos/clase/${idClase}/sin-grupo?t=${Date.now()}`, { cache: 'no-store' });
             const alumnos = await res.json();
 
             select.innerHTML = '<option value="">Seleccione un alumno...</option>';
@@ -1587,7 +1581,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         try {
             // Obtenemos los grupos actualizados para extraer los estudiantes del grupo actual
-            const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/grupos/clase/${idClase}?t=${Date.now()}`, { cache: 'no-store' });
+            const res = await fetch(`${API_BASE_URL}/api/grupos/clase/${idClase}?t=${Date.now()}`, { cache: 'no-store' });
             const grupos = await res.json();
             const grupoActual = grupos.find(g => g.id_grupo == idGrupo);
 
@@ -1613,7 +1607,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 btn.addEventListener('click', async (e) => {
                     const idUsu = btn.dataset.idusu;
                     try {
-                        const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/grupos/${idGrupo}/estudiantes/${idUsu}`, { method: 'DELETE' });
+                        const res = await fetch(`${API_BASE_URL}/api/grupos/${idGrupo}/estudiantes/${idUsu}`, { method: 'DELETE' });
                         if (res.ok) {
                             await cargarOpcionesSinGrupo();
                             await cargarIntegrantesActuales(idGrupo);
@@ -1646,7 +1640,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const payload = { id_usuario: parseInt(idUsuario, 10) };
                 console.log("Enviando asignacion:", payload, "al grupo:", idGrupo);
 
-                const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/grupos/${idGrupo}/estudiantes`, {
+                const res = await fetch(`${API_BASE_URL}/api/grupos/${idGrupo}/estudiantes`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
@@ -1686,9 +1680,7 @@ async function cargarAvisosCurso() {
     const localIdClase = urlParams.get('id');
     if (!localIdClase) return;
 
-    const API_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:')
-        ? 'http://localhost:3000/api'
-        : 'https://virtualclass-sm1i.onrender.com/api';
+    const API_URL = `${API_BASE_URL}/api`;
 
     // Si somos docentes, mostrar botón de crear aviso
     const esDocente = currentUser.rol && currentUser.rol.toLowerCase().includes('docente');
@@ -1737,9 +1729,7 @@ async function obtenerIdForoDeClase() {
     const urlParams = new URLSearchParams(window.location.search);
     const localIdClase = urlParams.get('id');
 
-    const API_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:')
-        ? 'http://localhost:3000/api'
-        : 'https://virtualclass-sm1i.onrender.com/api';
+    const API_URL = `${API_BASE_URL}/api`;
 
     try {
         const res = await fetch(`${API_URL}/foros/mis-foros/${currentUser.id_usuario}/${encodeURIComponent(currentUser.rol)}`);
@@ -1778,9 +1768,7 @@ async function guardarAvisoCurso(e) {
         return;
     }
 
-    const API_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:')
-        ? 'http://localhost:3000/api'
-        : 'https://virtualclass-sm1i.onrender.com/api';
+    const API_URL = `${API_BASE_URL}/api`;
 
     try {
         const res = await fetch(`${API_URL}/foros/${idForo}/avisos`, {

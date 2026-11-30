@@ -1,11 +1,23 @@
-# Ignorar dependencias pesadas
+# Dependencias
 node_modules/
 
-# Ignorar archivos con contraseñas de Base de Datos
+# Variables de entorno (contraseñas de BD, secretos, tokens)
 .env
+.env.*
+!.env.example
 
-# Ignorar archivos basura del sistema
-.DS_Store
-
-# Ignorar llaves de Google Drive
+# Llaves de Google Drive / cuentas de servicio
 google-credentials.json
+*credentials*.json
+*service-account*.json
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

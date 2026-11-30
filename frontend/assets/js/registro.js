@@ -16,9 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const contrasena = document.getElementById('password').value;
 
         // Determinar URL base
-        const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-            ? 'http://localhost:3000/api'
-            : 'https://virtualclass-sm1i.onrender.com/api'; // O ajustar según el subdominio
+        const API_BASE = `${API_BASE_URL}/api`; // O ajustar según el subdominio
 
         try {
             const response = await fetch(`${API_BASE}/usuarios/registro`, {

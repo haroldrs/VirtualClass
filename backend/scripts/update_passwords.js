@@ -1,5 +1,13 @@
 const bcrypt = require('bcryptjs');
-const pool = require('./src/config/db');
+const pool = require('../src/config/db');
+
+// ⚠️ PELIGRO: este script reemplaza la contraseña de TODOS los usuarios.
+// Solo debe usarse en una base de datos local de pruebas.
+if (!process.argv.includes('--confirm')) {
+    console.error('Este script cambia la contraseña de TODOS los usuarios a "hash123".');
+    console.error('Si estás seguro (solo en entorno de pruebas), ejecútalo con: node scripts/update_passwords.js --confirm');
+    process.exit(1);
+}
 
 async function updatePasswords() {
     try {

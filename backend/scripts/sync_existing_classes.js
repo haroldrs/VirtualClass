@@ -1,6 +1,6 @@
 const { Pool } = require('pg');
-require('dotenv').config({ path: './.env' });
-const { createFolderInDrive } = require('./src/utils/drive');
+require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
+const { createFolderInDrive } = require('../src/utils/drive');
 
 const pool = new Pool({
     user: process.env.DB_USER,

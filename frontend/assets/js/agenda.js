@@ -1,6 +1,6 @@
 // assets/js/agenda.js
 
-const API_CAL = 'https://virtualclass-sm1i.onrender.com/api/calendario';
+const API_CAL = `${API_BASE_URL}/api/calendario`;
 
 let mesActual, anioActual;
 let eventosDelMes = [];
