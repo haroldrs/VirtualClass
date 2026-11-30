@@ -1,0 +1,9 @@
+# Normaliza los saltos de línea a LF (Linux/macOS) aunque se edite desde Windows
+* text=auto eol=lf
+
+# Archivos binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.pdf binary

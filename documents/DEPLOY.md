@@ -87,6 +87,40 @@ JWT_SECRET=desarrollo
 
 Opción B: con PostgreSQL instalado en tu PC (ver el [README](../README.md#-instalación-y-configuración)).
 
+### 🐧 En Fedora
+
+**Node.js y Git:**
+
+```bash
+sudo dnf install nodejs git
+```
+
+**Opción A con Podman** (Fedora trae Podman en lugar de Docker):
+
+```bash
+sudo dnf install podman-compose
+podman-compose up -d
+```
+
+**Opción B con PostgreSQL nativo:**
+
+```bash
+sudo dnf install postgresql-server postgresql
+sudo postgresql-setup --initdb
+sudo systemctl enable --now postgresql
+sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
+sudo -u postgres psql -c 'CREATE DATABASE "DB_VirtualClass";'
+```
+
+Fedora configura PostgreSQL para aceptar solo usuarios del sistema (`ident`), así que el backend no podrá conectarse con contraseña hasta que lo cambies. Edita `/var/lib/pgsql/data/pg_hba.conf` y, en las líneas `host` de `127.0.0.1/32` y `::1/128`, cambia `ident` por `scram-sha-256`. Luego:
+
+```bash
+sudo systemctl restart postgresql
+psql -h localhost -U postgres -d DB_VirtualClass -f backend/database.sql
+```
+
+Y en `backend/.env`: `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/DB_VirtualClass`
+
 Después:
 
 ```bash

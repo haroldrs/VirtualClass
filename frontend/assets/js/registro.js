@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (response.ok) {
                 showToast('Cuenta creada exitosamente. Redirigiendo al login...', 'success');
                 setTimeout(() => {
-                    window.location.href = 'login.html';
+                    window.location.href = 'index.html';
                 }, 2000);
             } else {
                 showToast(data.mensaje || 'Error al registrar la cuenta.', 'danger');
