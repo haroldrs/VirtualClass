@@ -1,0 +1,22 @@
+# Base de datos PostgreSQL local para desarrollo.
+# Uso:  docker compose up -d
+# La primera vez crea la base "DB_VirtualClass" y carga backend/database.sql automáticamente.
+# Luego, en backend/.env usa:
+#   DATABASE_URL=postgresql://postgres:postgres@localhost:5432/DB_VirtualClass
+services:
+  db:
+    image: postgres:16
+    container_name: virtuclass-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: DB_VirtualClass
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./backend/database.sql:/docker-entrypoint-initdb.d/01_database.sql:ro
+
+volumes:
+  db_data:

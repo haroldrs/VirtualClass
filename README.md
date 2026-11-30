@@ -176,7 +176,8 @@ El backend sigue una **arquitectura modular MVC** (Model-View-Controller), donde
 ### Despliegue
 | Servicio | Uso |
 |---|---|
-| **Render** | Hosting del backend (Node.js) y base de datos PostgreSQL |
+| **Render** | Hosting del backend (Node.js) y del frontend estático |
+| **Neon / Supabase** | Base de datos PostgreSQL gratuita en la nube |
 | **Google Drive** | Almacenamiento de archivos de evaluaciones |
 
 ---
@@ -190,6 +191,7 @@ VirtualClass/
 ├──  LICENSE                            # Licencia MIT
 ├──  .gitignore                         # Archivos ignorados por Git
 ├──  .github/workflows/ci.yml           # CI: verificación automática en cada push
+├──  docker-compose.yml                 # PostgreSQL local para desarrollo
 │
 ├──  backend/                           # Servidor API REST
 │   ├──  package.json                   # Dependencias del backend
@@ -404,11 +406,13 @@ Puedes ejecutar el proyecto de dos formas: **Modo Local** (ideal para desarrollo
 
 ---
 
-### Option A: Ejecución 100% Local (PostgreSQL Local)
+### Opción A: Ejecución 100% Local (PostgreSQL Local)
 
 #### Prerrequisitos
 - [Node.js](https://nodejs.org/) v18+
 - [PostgreSQL](https://www.postgresql.org/) v15+ instalado localmente
+
+> 🐳 **¿Tienes Docker?** Ejecuta `docker compose up -d` y tendrás PostgreSQL con la base ya cargada; luego usa `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/DB_VirtualClass` en `backend/.env` y salta al paso 4.
 
 #### Pasos de Instalación:
 
@@ -467,30 +471,16 @@ Puedes ejecutar el proyecto de dos formas: **Modo Local** (ideal para desarrollo
 
 ---
 
-### Option B: Ejecución con Servidor/Base de Datos en Render (Nube)
+### Opción B: Despliegue en la nube (gratis)
 
-Si deseas conectar el proyecto directamente a la base de datos remota o servidor desplegado en **Render**:
+> ⚠️ La base de datos PostgreSQL gratuita de Render **vence a los 30 días**. Recomendamos mantener el backend en Render (no vence) y usar una base de datos gratuita de **[Neon](https://neon.tech)** o **[Supabase](https://supabase.com)**.
 
-1. **Configurar `.env` para Render:**
-   En la carpeta `backend/.env`, configura las credenciales de tu PostgreSQL hosted en Render:
-   ```env
-   DB_USER=tu_usuario_render
-   DB_PASSWORD=tu_password_render
-   DB_HOST=dpg-xxxxxxxx-a.oregon-postgres.render.com
-   DB_PORT=5432
-   DB_NAME=virtualclass_db
-   PORT=3000
-   ```
-   > 💡 *El código del backend detectará automáticamente que el host no es `localhost` y activará las conexiones SSL requeridas por Render.*
+Guía paso a paso: **[documents/DEPLOY.md](documents/DEPLOY.md)**. En resumen:
 
-2. **Despliegue de Backend en Render (Web Service):**
-   - **Environment:** Node
-   - **Build Command:** `npm install` (dentro del directorio `/backend`)
-   - **Start Command:** `npm start` (o `node src/index.js`)
-   - **Environment Variables:** Agregar `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_NAME`, `DB_PORT` y **`JWT_SECRET`**.
-   - **Health Check Path (opcional):** `/health`
-
-   > ⚠️ Si no defines `JWT_SECRET`, el servidor genera uno temporal al arrancar y las sesiones de todos los usuarios se cerrarán cada vez que Render reinicie el servicio.
+1. Crear la base en Neon y copiar su *connection string*.
+2. Cargar las tablas: `psql "<connection string>" -f backend/database.sql`
+3. En Render (Web Service del backend, carpeta `backend`, `npm install` / `npm start`), definir las variables **`DATABASE_URL`** y **`JWT_SECRET`**.
+4. (Opcional) Health Check Path: `/health`.
 
 ---
 
@@ -512,6 +502,9 @@ Crea un archivo `backend/.env` basándote en `backend/.env.example`:
 
 ```env
 # ── Base de Datos ──────────────────────────
+# Opción 1: una sola URL (Neon, Supabase, Render...)
+# DATABASE_URL=postgresql://usuario:password@host/db?sslmode=require
+# Opción 2: variables separadas
 DB_USER=postgres
 DB_PASSWORD=tu_contraseña
 DB_HOST=localhost

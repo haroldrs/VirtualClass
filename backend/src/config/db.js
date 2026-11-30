@@ -1,15 +1,8 @@
 const { Pool } = require('pg');
-require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env') }); // Carga las variables del archivo .env
+const { getPoolConfig } = require('./dbConfig');
 
-// Creamos la conexión usando tus credenciales
-const pool = new Pool({
-    user: process.env.DB_USER,
-    host: process.env.DB_HOST,
-    database: process.env.DB_NAME,
-    password: process.env.DB_PASSWORD,
-    port: process.env.DB_PORT,
-    ssl: (process.env.DB_HOST === 'localhost' || process.env.DB_HOST === '127.0.0.1' || !process.env.DB_HOST) ? false : { rejectUnauthorized: false },
-});
+// La configuración se arma desde DATABASE_URL o desde DB_USER/DB_HOST/... (ver dbConfig.js)
+const pool = new Pool(getPoolConfig());
 
 // Probamos la conexión inmediatamente e inyectamos columnas faltantes si es necesario
 pool.connect()
@@ -38,6 +31,7 @@ pool.connect()
                 );
             `);
             await client.query('ALTER TABLE ANUNCIO ADD COLUMN IF NOT EXISTS ORDEN INTEGER DEFAULT 0;');
+            await client.query('ALTER TABLE ANUNCIO ADD COLUMN IF NOT EXISTS IMAGEN_URL TEXT;');
             await client.query(`
                 CREATE TABLE IF NOT EXISTS CONFIGURACION_GLOBAL (
                     CLAVE VARCHAR(50) PRIMARY KEY,

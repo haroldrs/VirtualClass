@@ -1,14 +1,8 @@
 const { Pool } = require('pg');
 require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
 
-const pool = new Pool({
-    user: process.env.DB_USER,
-    host: process.env.DB_HOST,
-    database: process.env.DB_NAME,
-    password: process.env.DB_PASSWORD,
-    port: process.env.DB_PORT,
-    ssl: { rejectUnauthorized: false } // Requerido por Render
-});
+const { getPoolConfig } = require('../src/config/dbConfig');
+const pool = new Pool(getPoolConfig());
 const bcrypt = require('bcryptjs');
 
 const createAdmin = async () => {
@@ -24,8 +18,9 @@ const createAdmin = async () => {
             id_rol = rolRes.rows[0].id_rol;
         }
 
-        const correo = 'admin@virtualclass.com';
-        const contrasena = 'admin123';
+        // Se pueden personalizar con ADMIN_EMAIL y ADMIN_PASSWORD en el .env
+        const correo = process.env.ADMIN_EMAIL || 'admin@virtualclass.com';
+        const contrasena = process.env.ADMIN_PASSWORD || 'admin123';
         const nombres = 'Super';
         const apellidos = 'Administrador';
 
@@ -60,8 +55,9 @@ const createAdmin = async () => {
         }
 
         console.log('\n--- CREDENCIALES DEL ADMINISTRADOR ---');
-        console.log('Correo: admin@virtualclass.com');
-        console.log('Contraseña: admin123');
+        console.log(`Correo: ${correo}`);
+        console.log(`Contraseña: ${contrasena}`);
+        if (!process.env.ADMIN_PASSWORD) console.log('⚠️  Cambia esta contraseña si la base de datos está en internet (o define ADMIN_PASSWORD).');
         console.log('----------------------------------------\n');
 
     } catch (err) {
