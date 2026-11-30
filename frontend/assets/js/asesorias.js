@@ -1,6 +1,6 @@
 // assets/js/asesorias.js
 
-const API_ASESORIAS = 'https://virtualclass-sm1i.onrender.com/api/asesorias';
+const API_ASESORIAS = `${API_BASE_URL}/api/asesorias`;
 
 let esDocente = false;
 let docentesDisponibles = [];

@@ -1,15 +1,9 @@
 const { Pool } = require('pg');
-require('dotenv').config({ path: './.env' });
-const { createFolderInDrive } = require('./src/utils/drive');
+require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
+const { createFolderInDrive } = require('../src/utils/drive');
 
-const pool = new Pool({
-    user: process.env.DB_USER,
-    host: process.env.DB_HOST,
-    database: process.env.DB_NAME,
-    password: process.env.DB_PASSWORD,
-    port: process.env.DB_PORT,
-    ssl: { rejectUnauthorized: false }
-});
+const { getPoolConfig } = require('../src/config/dbConfig');
+const pool = new Pool(getPoolConfig());
 
 const syncClassesToDrive = async () => {
     try {

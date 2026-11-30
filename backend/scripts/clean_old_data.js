@@ -1,5 +1,5 @@
-const pool = require('./src/config/db');
-require('dotenv').config();
+const pool = require('../src/config/db');
+require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
 
 /**
  * Script para eliminar datos anteriores a una fecha especificada (por defecto 1 de Junio de 2026).

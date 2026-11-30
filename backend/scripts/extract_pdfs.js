@@ -28,7 +28,7 @@ function extractTextFromPDF(pdfPath) {
     return textBlocks.join(' ');
 }
 
-const docsDir = path.join(__dirname, '..', 'documents');
+const docsDir = path.join(__dirname, '..', '..', 'documents');
 const files = ['guia_expo.pdf', 'Informe Final_Definitivo.pdf', 'DATOS.pdf'];
 
 for (const file of files) {

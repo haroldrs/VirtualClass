@@ -1,6 +1,6 @@
 // assets/js/foro.js
 
-const API_BASE = 'https://virtualclass-sm1i.onrender.com/api/foros';
+const API_BASE = `${API_BASE_URL}/api/foros`;
 
 // Variables globales
 let forosDelUsuario = [];

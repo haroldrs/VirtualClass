@@ -1,6 +1,6 @@
 // assets/js/perfil.js
 
-const API_USUARIOS = 'https://virtualclass-sm1i.onrender.com/api/usuarios';
+const API_USUARIOS = `${API_BASE_URL}/api/usuarios`;
 
 document.addEventListener('DOMContentLoaded', async () => {
     if (!currentUser) return;
@@ -91,11 +91,11 @@ async function renderizarReporteRendimiento(rol) {
 
     try {
         if (esDocente) {
-            const resp = await fetch(`https://virtualclass-sm1i.onrender.com/api/calificaciones/global/docente/${currentUser.id_usuario}`);
+            const resp = await fetch(`${API_BASE_URL}/api/calificaciones/global/docente/${currentUser.id_usuario}`);
             const datos = await resp.json();
             renderReporteDocente(container, datos);
         } else {
-            const resp = await fetch(`https://virtualclass-sm1i.onrender.com/api/calificaciones/global/alumno/${currentUser.id_usuario}`);
+            const resp = await fetch(`${API_BASE_URL}/api/calificaciones/global/alumno/${currentUser.id_usuario}`);
             const datos = await resp.json();
             renderReporteAlumno(container, datos);
         }

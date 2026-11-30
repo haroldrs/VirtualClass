@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
         // Fetch cursos
-        const response = await fetch(`https://virtualclass-sm1i.onrender.com/api/cursos/mis-cursos/${currentUser.id_usuario}/${encodeURIComponent(currentUser.rol)}`);
+        const response = await fetch(`${API_BASE_URL}/api/cursos/mis-cursos/${currentUser.id_usuario}/${encodeURIComponent(currentUser.rol)}`);
         const cursos = await response.json();
 
         if (response.ok) {
@@ -79,7 +79,7 @@ async function cargarCursosDisponibles() {
         </div>`;
     
     try {
-        const response = await fetch(`https://virtualclass-sm1i.onrender.com/api/cursos/disponibles/${currentUser.id_usuario}`);
+        const response = await fetch(`${API_BASE_URL}/api/cursos/disponibles/${currentUser.id_usuario}`);
         
         if (response.status === 403) {
             contenedor.innerHTML = `
@@ -154,7 +154,7 @@ window.matricularse = async function(idClase, creditosCurso, creditosActuales) {
     if(!confirm("¿Estás seguro de que deseas matricularte en esta asignatura?")) return;
     
     try {
-        const response = await fetch(`https://virtualclass-sm1i.onrender.com/api/cursos/matricular`, {
+        const response = await fetch(`${API_BASE_URL}/api/cursos/matricular`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ idUsuario: currentUser.id_usuario, idClase })

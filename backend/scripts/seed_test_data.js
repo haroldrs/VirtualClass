@@ -1,6 +1,6 @@
-const pool = require('./src/config/db');
+const pool = require('../src/config/db');
 const bcrypt = require('bcryptjs');
-require('dotenv').config();
+require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
 
 /**
  * ============================================================

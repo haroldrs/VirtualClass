@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const mc = require('./modular.controller');
 const multer = require('multer');
-const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 * 1024 * 1024 } }) // máx. 25 MB por archivo;
 
 // Estructura completa (Unidades > Semanas > Recursos + Evaluaciones)
 router.get('/:idClase/estructura', mc.getEstructuraCompleta);

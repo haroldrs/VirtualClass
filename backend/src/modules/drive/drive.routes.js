@@ -4,7 +4,7 @@ const multer = require('multer');
 const { uploadFileToDrive, streamFileFromDrive } = require('../../utils/drive');
 
 // Usamos multer en memoria para no guardar archivos temporales en el disco
-const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 * 1024 * 1024 } }) // máx. 25 MB por archivo;
 
 router.post('/upload', upload.single('archivo'), async (req, res) => {
   try {

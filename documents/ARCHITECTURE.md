@@ -13,7 +13,7 @@ VirtuClass adopta un patrón **Fullstack Decoupled / API-First** que separa estr
 │               CAPA DE PRESENTACIÓN                     │
 │  Single & Multi-page HTML5 + Vanilla JS + Bootstrap 5  │
 └──────────────────────────┬─────────────────────────────┘
-                           │ HTTP / JSON (Axios)
+                           │ HTTP / JSON (fetch + JWT)
                            ▼
 ┌────────────────────────────────────────────────────────┐
 │               CAPA DE APLICACIÓN                       │

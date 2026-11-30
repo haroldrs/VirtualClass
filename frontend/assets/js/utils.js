@@ -8,10 +8,7 @@ if (!usuarioGuardado && !window.location.href.includes('index.html')) {
 
 const currentUser = usuarioGuardado ? JSON.parse(usuarioGuardado) : null;
 
-// URL base de la API (centralizada para evitar repetición)
-const API_BASE_URL = window.location.origin.includes('localhost') 
-    ? 'http://localhost:3000' 
-    : 'https://virtualclass-sm1i.onrender.com';
+// API_BASE_URL se define en assets/js/config.js
 
 document.addEventListener('DOMContentLoaded', () => {
     if (!currentUser) return;
@@ -150,6 +147,7 @@ window.enviarTicketSoporte = async function() {
 
 function cerrarSesion() {
     localStorage.removeItem('usuario');
+    localStorage.removeItem('token');
     window.location.href = 'index.html';
 }
 

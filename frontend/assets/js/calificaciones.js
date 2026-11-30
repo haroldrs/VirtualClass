@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Cargar cursos en el select
     try {
-        const responseCursos = await fetch(`https://virtualclass-sm1i.onrender.com/api/cursos/mis-cursos/${currentUser.id_usuario}/${encodeURIComponent(currentUser.rol)}`);
+        const responseCursos = await fetch(`${API_BASE_URL}/api/cursos/mis-cursos/${currentUser.id_usuario}/${encodeURIComponent(currentUser.rol)}`);
         const cursos = await responseCursos.json();
 
         if (responseCursos.ok) {
@@ -100,7 +100,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('iconResumen3').innerHTML = '<i class="bi bi-clock-history fs-4"></i>';
 
         try {
-            const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/calificaciones/alumno/${currentUser.id_usuario}/${idClase}/por-unidad`);
+            const res = await fetch(`${API_BASE_URL}/api/calificaciones/alumno/${currentUser.id_usuario}/${idClase}/por-unidad`);
             const data = await res.json();
             contenedor.innerHTML = '';
 
@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (resumenCards) resumenCards.style.display = 'none';
 
         try {
-            const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/calificaciones/docente/${idClase}/por-unidad`);
+            const res = await fetch(`${API_BASE_URL}/api/calificaciones/docente/${idClase}/por-unidad`);
             const data = await res.json();
             contenedor.innerHTML = '';
 
@@ -370,7 +370,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                     for (let input of inputs) {
                         if (input.value !== '') {
-                            await fetch('https://virtualclass-sm1i.onrender.com/api/calificaciones/calificar', {
+                            await fetch(`${API_BASE_URL}/api/calificaciones/calificar`, {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({
@@ -598,7 +598,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     if (input.value !== '') {
                         const idEv = input.getAttribute('data-idev');
                         const notaVal = input.value;
-                        await fetch('https://virtualclass-sm1i.onrender.com/api/calificaciones/calificar', {
+                        await fetch(`${API_BASE_URL}/api/calificaciones/calificar`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ idEvaluacion: idEv, idUsuario: idUs, calificacion: notaVal, comentario: 'Calificado por docente' })
@@ -655,7 +655,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         `;
         
         try {
-            const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/calificaciones/global/alumno/${currentUser.id_usuario}`);
+            const res = await fetch(`${API_BASE_URL}/api/calificaciones/global/alumno/${currentUser.id_usuario}`);
             const datos = await res.json();
             
             tableContainer.innerHTML = '';
@@ -755,7 +755,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         `;
         
         try {
-            const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/calificaciones/global/docente/${currentUser.id_usuario}`);
+            const res = await fetch(`${API_BASE_URL}/api/calificaciones/global/docente/${currentUser.id_usuario}`);
             const datos = await res.json();
             
             tableContainer.innerHTML = '';
@@ -820,7 +820,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         try {
             // Obtener todos los datos globales del alumno
-            const res = await fetch(`https://virtualclass-sm1i.onrender.com/api/calificaciones/global/alumno/${currentUser.id_usuario}`);
+            const res = await fetch(`${API_BASE_URL}/api/calificaciones/global/alumno/${currentUser.id_usuario}`);
             const data = await res.json();
 
             const { jsPDF } = window.jspdf;

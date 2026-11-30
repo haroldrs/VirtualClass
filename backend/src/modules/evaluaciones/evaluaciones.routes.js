@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const evaluacionesController = require('./evaluaciones.controller');
 const multer = require('multer');
-const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 * 1024 * 1024 } }) // máx. 25 MB por archivo;
 
 router.get('/:idClase/:idUsuario', evaluacionesController.listar);
 router.post('/entrega', upload.single('archivo'), evaluacionesController.entregar);

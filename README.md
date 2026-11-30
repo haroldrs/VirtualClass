@@ -35,6 +35,7 @@
 - [API REST — Endpoints](#-api-rest--endpoints)
 - [Instalación y Configuración](#-instalación-y-configuración)
 - [Variables de Entorno](#-variables-de-entorno)
+- [Seguridad](#️-seguridad)
 - [Scripts Utilitarios](#-scripts-utilitarios)
 - [Capturas de Pantalla](#-capturas-de-pantalla)
 - [Roadmap](#-roadmap)
@@ -99,7 +100,7 @@ El sistema implementa un esquema de roles (Docente, Alumno, Administrador) con v
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                        CLIENTE (Frontend)                       │
-│  HTML5 + Bootstrap 5.3 + JavaScript Vanilla + Chart.js + Axios  │
+│  HTML5 + Bootstrap 5.3 + JavaScript Vanilla + Chart.js          │
 └──────────────────────────────┬──────────────────────────────────┘
                                │ HTTP/REST (JSON)
                                ▼
@@ -149,7 +150,7 @@ El backend sigue una **arquitectura modular MVC** (Model-View-Controller), donde
 | **HTML5** | Estructura semántica de las vistas |
 | **CSS3 / Bootstrap 5.3** | Diseño responsivo, glassmorphism, componentes UI |
 | **JavaScript (ES6+)** | Lógica del cliente, interacciones dinámicas |
-| **Axios** | Cliente HTTP para comunicación con la API REST |
+| **Fetch API** | Comunicación con la API REST (con token JWT automático) |
 | **Chart.js** | Gráficos interactivos en dashboards de rendimiento |
 | **Bootstrap Icons** | Iconografía consistente en toda la interfaz |
 
@@ -160,6 +161,7 @@ El backend sigue una **arquitectura modular MVC** (Model-View-Controller), donde
 | **Express 5** | Framework HTTP, enrutamiento y middlewares |
 | **pg (node-postgres)** | Driver nativo para PostgreSQL |
 | **bcryptjs** | Hashing seguro de contraseñas |
+| **jsonwebtoken** | Autenticación de la API mediante tokens JWT |
 | **googleapis** | Integración con Google Drive API |
 | **multer** | Procesamiento de archivos (upload de evaluaciones) |
 | **dotenv** | Gestión de variables de entorno |
@@ -174,7 +176,8 @@ El backend sigue una **arquitectura modular MVC** (Model-View-Controller), donde
 ### Despliegue
 | Servicio | Uso |
 |---|---|
-| **Render** | Hosting del backend (Node.js) y base de datos PostgreSQL |
+| **Render** | Hosting del backend (Node.js) y del frontend estático |
+| **Neon / Supabase** | Base de datos PostgreSQL gratuita en la nube |
 | **Google Drive** | Almacenamiento de archivos de evaluaciones |
 
 ---
@@ -187,23 +190,24 @@ VirtualClass/
 ├──  CONTRIBUTING.md                    # Guía de contribución
 ├──  LICENSE                            # Licencia MIT
 ├──  .gitignore                         # Archivos ignorados por Git
+├──  .github/workflows/ci.yml           # CI: verificación automática en cada push
+├──  docker-compose.yml                 # PostgreSQL local para desarrollo
 │
 ├──  backend/                           # Servidor API REST
 │   ├──  package.json                   # Dependencias del backend
 │   ├──  database.sql                   # Schema completo + datos seed
 │   ├──  .env.example                   # Plantilla de variables de entorno
-│   ├──  create_admin.js                # Script: crear usuario administrador
-│   ├──  update_passwords.js            # Script: encriptar contraseñas de prueba
-│   ├──  migrate_*.js                   # Scripts de migración de datos
+│   ├──  scripts/                       # Scripts utilitarios (admin, seed, migraciones)
 │   │
 │   └──  src/                           # Código fuente del servidor
-│       ├──  index.js                   # Entry point — Express app
-│       ├──  app.js                     # Configuración de la app
+│       ├──  index.js                   # Entry point — arranca el servidor
+│       ├──  app.js                     # Configuración de Express (rutas, auth, errores)
 │       │
 │       ├──  config/                    # Configuración
 │       │   └──  db.js                  # Conexión PostgreSQL + auto-migraciones
 │       │
 │       ├──  middlewares/               # Middlewares de Express
+│       │   └──  auth.js                # Autenticación JWT y control de roles
 │       │
 │       ├──  utils/                     # Utilidades
 │       │   └──  drive.js               # Helper de Google Drive API
@@ -402,11 +406,13 @@ Puedes ejecutar el proyecto de dos formas: **Modo Local** (ideal para desarrollo
 
 ---
 
-### Option A: Ejecución 100% Local (PostgreSQL Local)
+### Opción A: Ejecución 100% Local (PostgreSQL Local)
 
 #### Prerrequisitos
 - [Node.js](https://nodejs.org/) v18+
 - [PostgreSQL](https://www.postgresql.org/) v15+ instalado localmente
+
+> 🐳 **¿Tienes Docker?** Ejecuta `docker compose up -d` y tendrás PostgreSQL con la base ya cargada; luego usa `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/DB_VirtualClass` en `backend/.env` y salta al paso 4.
 
 #### Pasos de Instalación:
 
@@ -434,6 +440,7 @@ Puedes ejecutar el proyecto de dos formas: **Modo Local** (ideal para desarrollo
    DB_PORT=5432
    DB_NAME=DB_VirtualClass
    PORT=3000
+   JWT_SECRET=una_clave_larga_y_aleatoria
    ```
 
 4. **Instalar dependencias y preparar contraseñas:**
@@ -442,13 +449,14 @@ Puedes ejecutar el proyecto de dos formas: **Modo Local** (ideal para desarrollo
    npm install
 
    # Encriptar las contraseñas de los usuarios de prueba con bcrypt
-   node update_passwords.js
+   # (⚠️ cambia la contraseña de TODOS los usuarios: úsalo solo en local)
+   node scripts/update_passwords.js --confirm
    ```
 
 5. **Iniciar el Servidor Backend:**
    ```bash
    # Modo Desarrollo (recarga automática)
-   npx nodemon src/index.js
+   npm run dev
 
    # O modo producción:
    npm start
@@ -459,30 +467,20 @@ Puedes ejecutar el proyecto de dos formas: **Modo Local** (ideal para desarrollo
    ```bash
    npx serve frontend
    ```
+   > 💡 El frontend detecta automáticamente si se está ejecutando en `localhost` y en ese caso usa el backend local (`http://localhost:3000`). En cualquier otro dominio usa el backend de Render. La URL de producción se cambia en un solo lugar: `frontend/assets/js/config.js`.
 
 ---
 
-### Option B: Ejecución con Servidor/Base de Datos en Render (Nube)
+### Opción B: Despliegue en la nube (gratis)
 
-Si deseas conectar el proyecto directamente a la base de datos remota o servidor desplegado en **Render**:
+> ⚠️ La base de datos PostgreSQL gratuita de Render **vence a los 30 días**. Recomendamos mantener el backend en Render (no vence) y usar una base de datos gratuita de **[Neon](https://neon.tech)** o **[Supabase](https://supabase.com)**.
 
-1. **Configurar `.env` para Render:**
-   En la carpeta `backend/.env`, configura las credenciales de tu PostgreSQL hosted en Render:
-   ```env
-   DB_USER=tu_usuario_render
-   DB_PASSWORD=tu_password_render
-   DB_HOST=dpg-xxxxxxxx-a.oregon-postgres.render.com
-   DB_PORT=5432
-   DB_NAME=virtualclass_db
-   PORT=3000
-   ```
-   > 💡 *El código del backend detectará automáticamente que el host no es `localhost` y activará las conexiones SSL requeridas por Render.*
+Guía paso a paso: **[documents/DEPLOY.md](documents/DEPLOY.md)**. En resumen:
 
-2. **Despliegue de Backend en Render (Web Service):**
-   - **Environment:** Node
-   - **Build Command:** `npm install` (dentro del directorio `/backend`)
-   - **Start Command:** `npm start` (o `node src/index.js`)
-   - **Environment Variables:** Agregar `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_NAME`, `DB_PORT`.
+1. Crear la base en Neon y copiar su *connection string*.
+2. Cargar las tablas: `psql "<connection string>" -f backend/database.sql`
+3. En Render (Web Service del backend, carpeta `backend`, `npm install` / `npm start`), definir las variables **`DATABASE_URL`** y **`JWT_SECRET`**.
+4. (Opcional) Health Check Path: `/health`.
 
 ---
 
@@ -492,9 +490,9 @@ Si deseas conectar el proyecto directamente a la base de datos remota o servidor
 |-----|-------------------|------------|
 | 👨‍🏫 **Docente Principal** | `cmendoza@edu.com` | `hash123` |
 | 👨‍🎓 **Alumno Regular** | `agomez@edu.com` | `hash123` |
-| 🛡️ **Administrador** | *Ver script `create_admin.js`* | *Configurable* |
+| 🛡️ **Administrador** | *Ver script `scripts/create_admin.js`* | *Configurable* |
 
-> ⚠️ **Nota importante:** En ejecuciones locales, recuerda correr `node update_passwords.js` antes del primer inicio de sesión para que el hash bcrypt coincida.
+> ⚠️ **Nota importante:** En ejecuciones locales, recuerda correr `node scripts/update_passwords.js --confirm` antes del primer inicio de sesión para que el hash bcrypt coincida.
 
 ---
 
@@ -504,12 +502,20 @@ Crea un archivo `backend/.env` basándote en `backend/.env.example`:
 
 ```env
 # ── Base de Datos ──────────────────────────
+# Opción 1: una sola URL (Neon, Supabase, Render...)
+# DATABASE_URL=postgresql://usuario:password@host/db?sslmode=require
+# Opción 2: variables separadas
 DB_USER=postgres
 DB_PASSWORD=tu_contraseña
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=DB_VirtualClass
 PORT=3000
+
+# ── Seguridad ──────────────────────────────
+JWT_SECRET=clave_larga_y_aleatoria   # firma de los tokens de sesión
+JWT_EXPIRES_IN=8h                    # duración de la sesión
+# CORS_ORIGIN=https://tu-frontend.com # (opcional) dominios permitidos
 
 # ── Google Drive (Opcional) ────────────────
 GOOGLE_DRIVE_FOLDER_ID=tu_folder_id
@@ -520,13 +526,31 @@ GOOGLE_REFRESH_TOKEN=tu_refresh_token
 
 ---
 
+## 🛡️ Seguridad
+
+- **Contraseñas** almacenadas con hash `bcrypt`.
+- **Autenticación JWT:** al iniciar sesión el backend devuelve un token firmado que el frontend guarda y envía automáticamente en el header `Authorization: Bearer <token>` de cada petición (ver `frontend/assets/js/config.js`).
+- **Rutas protegidas:** todos los endpoints bajo `/api` requieren token, excepto `POST /api/usuarios/login`, `POST /api/usuarios/registro` y `GET /api/drive/view/:id` (imágenes).
+- **Control de roles:** los endpoints de `/api/admin` solo están disponibles para administradores, y cada usuario solo puede ver/editar su propio perfil.
+- **Límite de subida** de archivos de 25 MB.
+
+---
+
 ## 🧰 Scripts Utilitarios
 
-El proyecto incluye varios scripts de utilidad ubicados en `backend/`:
+El proyecto incluye varios scripts de utilidad ubicados en `backend/scripts/`. Ejecútalos desde la carpeta `backend`, por ejemplo: `node scripts/create_admin.js`.
+
+| Comando npm | Descripción |
+|--------|-------------|
+| `npm start` | Inicia el servidor |
+| `npm run dev` | Inicia el servidor con recarga automática (`node --watch`) |
+| `npm run check` | Verifica la sintaxis de todos los archivos JS (también corre en GitHub Actions) |
+| `npm run create-admin` | Crea un usuario administrador |
+| `npm run seed` | Carga datos de prueba |
 
 | Script | Descripción |
 |--------|-------------|
-| `update_passwords.js` | Encripta las contraseñas de prueba con bcrypt |
+| `update_passwords.js` | Encripta las contraseñas de prueba con bcrypt (requiere `--confirm`, solo local) |
 | `create_admin.js` | Crea un usuario administrador en la base de datos |
 | `migrate_data_to_modular.js` | Migra datos a la estructura modular (unidades/módulos) |
 | `migrate_modules.js` | Migración de módulos de contenido |
@@ -585,7 +609,7 @@ El proyecto incluye varios scripts de utilidad ubicados en `backend/`:
 - [x] Anuncios institucionales con niveles de urgencia
 - [x] Configuración global dinámica de la plataforma
 - [x] Tickets de soporte / incidencias
-- [ ] Autenticación con JWT
+- [x] Autenticación con JWT y control de acceso por rol
 - [ ] Sistema de mensajería directa entre usuarios
 - [ ] Exportación de calificaciones a PDF/Excel
 - [ ] Modo oscuro en el frontend

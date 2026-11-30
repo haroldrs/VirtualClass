@@ -2,10 +2,18 @@ const usuarioModel = require('./usuario.model');
 const bcrypt = require('bcryptjs');
 const pool = require('../../config/db');
 const notificacionModel = require('../notificaciones/notificacion.model');
+const { generarToken } = require('../../middlewares/auth');
 
 const registrarUsuario = async (req, res) => {
     // Recibimos los datos del frontend
     const { nombres, apellidos, correo, contrasena } = req.body;
+
+    if (!nombres || !apellidos || !correo || !contrasena) {
+        return res.status(400).json({ mensaje: 'Todos los campos son obligatorios' });
+    }
+    if (String(contrasena).length < 6) {
+        return res.status(400).json({ mensaje: 'La contraseña debe tener al menos 6 caracteres' });
+    }
 
     try {
         // 1. Encriptar la contraseña (seguridad de nivel industrial)
@@ -28,6 +36,10 @@ const registrarUsuario = async (req, res) => {
 
 const loginUsuario = async (req, res) => {
     const { correo, contrasena } = req.body;
+
+    if (!correo || !contrasena) {
+        return res.status(400).json({ mensaje: 'Correo y contraseña son obligatorios' });
+    }
 
     try {
         // 1. Buscar usuario por correo (esto también traerá su rol)
@@ -57,7 +69,8 @@ const loginUsuario = async (req, res) => {
 
         res.status(200).json({
             mensaje: 'Inicio de sesión exitoso',
-            usuario: usuario
+            usuario: usuario,
+            token: generarToken(usuario)
         });
 
     } catch (error) {

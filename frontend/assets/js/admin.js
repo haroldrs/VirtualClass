@@ -142,21 +142,9 @@ function renderLogs() {
     }
 }
 
-const API_URL = '/api/admin'; // Ruta relativa para producción en render, en dev agregar http://localhost:3000 si se corre frontend separado. 
-// PERO el usuario lo sirve todo junto, mejor usar '/api/admin' o mantener localhost para prueba local. Para render, ideal es ruta relativa si ambos corren en el mismo servidor de Express, pero el frontend son archivos HTML estáticos.
-// Voy a dejar la URL base en función del host para que funcione en local y render.
-const getApiUrl = () => {
-    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-        return 'http://localhost:3000/api/admin';
-    }
-    return 'https://virtualclass-sm1i.onrender.com/api/admin';
-};
-const getUsuariosApiUrl = () => {
-    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-        return 'http://localhost:3000/api/usuarios';
-    }
-    return 'https://virtualclass-sm1i.onrender.com/api/usuarios';
-};
+// API_BASE_URL se define en assets/js/config.js (local o Render según el host)
+const getApiUrl = () => `${API_BASE_URL}/api/admin`;
+const getUsuariosApiUrl = () => `${API_BASE_URL}/api/usuarios`;
 
 // --- DASHBOARD ---
 async function cargarEstadisticas() {
@@ -895,8 +883,24 @@ function renderizarSelectsMatricula() {
     });
 }
 
-function descargarReporte(tipo) {
-    window.location.href = `${getApiUrl()}/reportes/${tipo}`;
+async function descargarReporte(tipo) {
+    // Se usa fetch (y no window.location) para que la petición lleve el token de sesión
+    try {
+        const res = await fetch(`${getApiUrl()}/reportes/${tipo}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `reporte_${tipo}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+    } catch (error) {
+        console.error('Error al descargar reporte:', error);
+        return alert('No se pudo descargar el reporte.');
+    }
     agregarLog('Admin', `Reporte exportado: ${tipo}`, 'Completado', 'bg-info');
 }
 
@@ -972,9 +976,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function getAnunciosApiUrl() {
-    return (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:')
-        ? 'http://localhost:3000/api/anuncios'
-        : 'https://virtualclass-sm1i.onrender.com/api/anuncios';
+    return `${API_BASE_URL}/api/anuncios`;
 }
 
 async function cargarAnuncios() {

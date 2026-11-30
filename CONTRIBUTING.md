@@ -63,7 +63,7 @@ git commit -m "Feat: Implementar filtro por periodo en la lista de calificacione
 
 ### Frontend (HTML + JS Vanilla + Bootstrap)
 - Nombres de clases y utilidades acordes a Bootstrap 5.3.
-- Las peticiones HTTP deben centralizarse mediante **Axios** o `fetch` manejando respuestas asíncronas (`async/await`).
+- Las peticiones HTTP deben centralizarse mediante `fetch` usando `API_BASE_URL` (definida en `frontend/assets/js/config.js`) y manejando respuestas asíncronas (`async/await`).
 - Mantén la lógica de interfaz separada de las llamadas a API utilizando funciones utilitarias en `assets/js/utils.js`.
 
 ---
